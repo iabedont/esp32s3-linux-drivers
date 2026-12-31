@@ -1,0 +1,69 @@
+#!/bin/sh
+G=/sys/kernel/config/usb_gadget/labhid
+RD_B64='BQEJBqEBBQcZ4CnnFQAlAXUBlQiBApUBdQiBA5UFdQEFCBkBKQWBApUDdQGBA8A='
+
+start_gadget() {
+  if [ ! -d /sys/kernel/config ]; then
+    mount -t configfs none /sys/kernel/config 2>/dev/null || return 0
+  fi
+  udc=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+  [ -n "$udc" ] || return 0
+
+  mkdir -p "$G" 2>/dev/null || true
+  echo 0x046d > "$G/idVendor" 2>/dev/null || true
+  echo 0xc31c > "$G/idProduct" 2>/dev/null || true
+  echo 0x0110 > "$G/bcdDevice" 2>/dev/null || true
+  echo 0x0200 > "$G/bcdUSB" 2>/dev/null || true
+  echo 64 > "$G/bMaxPacketSize0" 2>/dev/null || true
+
+  mkdir -p "$G/strings/0x409" 2>/dev/null || true
+  echo "CyberESP32" > "$G/strings/0x409/manufacturer" 2>/dev/null || true
+  echo "LAB-HID-Keyboard" > "$G/strings/0x409/product" 2>/dev/null || true
+  echo "LAB2026" > "$G/strings/0x409/serialnumber" 2>/dev/null || true
+
+  mkdir -p "$G/configs/c.1" 2>/dev/null || true
+  mkdir -p "$G/configs/c.1/strings/0x409" 2>/dev/null || true
+  echo "HID lab" > "$G/configs/c.1/strings/0x409/configuration" 2>/dev/null || true
+
+  mkdir -p "$G/functions/hid.usb0" 2>/dev/null || true
+  echo 1 > "$G/functions/hid.usb0/protocol" 2>/dev/null || true
+  echo 1 > "$G/functions/hid.usb0/subclass" 2>/dev/null || true
+  echo 8 > "$G/functions/hid.usb0/report_length" 2>/dev/null || true
+  printf '%s' "$RD_B64" | base64 -d > "$G/functions/hid.usb0/report_desc" 2>/dev/null || true
+
+  if [ ! -e "$G/configs/c.1/hid.usb0" ]; then
+    ln -s "$G/functions/hid.usb0" "$G/configs/c.1/hid.usb0" 2>/dev/null || true
+  fi
+  echo "$udc" > "$G/UDC" 2>/dev/null || true
+}
+
+stop_gadget() {
+  if [ -e "$G/UDC" ]; then
+    echo "" > "$G/UDC" 2>/dev/null || true
+  fi
+}
+
+case "$1" in
+  start|"")
+    start_gadget
+    ;;
+  stop)
+    stop_gadget
+    ;;
+  restart)
+    stop_gadget
+    sleep 1
+    start_gadget
+    ;;
+  status)
+    if [ -e "$G/UDC" ]; then
+      cat "$G/UDC" 2>/dev/null
+    else
+      echo "HID gadget no configurado"
+    fi
+    ;;
+  *)
+    echo "usage: $0 {start|stop|restart|status}" >&2
+    exit 1
+    ;;
+esac

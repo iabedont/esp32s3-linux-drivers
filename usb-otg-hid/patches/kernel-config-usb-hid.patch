@@ -1,0 +1,24 @@
+diff --git a/new-files/board/espressif/esp32s3/devkit_c1_16m_linux.config b/new-files/board/espressif/esp32s3/devkit_c1_16m_linux.config
+index 8f333ea..41d73bf 100644
+--- a/new-files/board/espressif/esp32s3/devkit_c1_16m_linux.config
++++ b/new-files/board/espressif/esp32s3/devkit_c1_16m_linux.config
+@@ -122,7 +122,18 @@ CONFIG_GPIO_GENERIC_PLATFORM=y
+ CONFIG_POWER_RESET=y
+ CONFIG_POWER_RESET_SYSCON=y
+ # CONFIG_HWMON is not set
+-# CONFIG_USB_SUPPORT is not set
++CONFIG_HAS_DMA=y
++CONFIG_HAS_IOMEM=y
++CONFIG_USB_SUPPORT=y
++CONFIG_USB_GADGET=y
++CONFIG_USB_GADGET_VBUS_DRAW=2
++CONFIG_USB_ROLE_SWITCH=y
++CONFIG_USB_DWC2=y
++CONFIG_USB_DWC2_PERIPHERAL=y
++CONFIG_CONFIGFS_FS=y
++CONFIG_USB_CONFIGFS=y
++CONFIG_USB_CONFIGFS_F_HID=y
++CONFIG_USB_F_HID=y
+ # CONFIG_VIRTIO_MENU is not set
+ # CONFIG_VHOST_MENU is not set
+ CONFIG_COMMON_CLK_ESP32S3=y

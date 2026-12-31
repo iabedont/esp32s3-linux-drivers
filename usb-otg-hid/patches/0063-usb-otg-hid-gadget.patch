@@ -1,0 +1,31 @@
+diff --git a/arch/xtensa/boot/dts/esp32s3-devkit-c1.dts b/arch/xtensa/boot/dts/esp32s3-devkit-c1.dts
+--- a/arch/xtensa/boot/dts/esp32s3-devkit-c1.dts
++++ b/arch/xtensa/boot/dts/esp32s3-devkit-c1.dts
+@@ -70,7 +70,14 @@
+ &acm {
+-	status = "ok";
++	status = "disabled";
+ };
+ 
++&usb {
++	/delete-property/ phys;
++	/delete-property/ phy-names;
++	dr_mode = "peripheral";
++	status = "okay";
++};
++
+ &ipc {
+ 	wifi@1 {
+ 		compatible = "esp,esp32-wifi-shmem";
+diff --git a/arch/xtensa/boot/dts/esp32s3.dtsi b/arch/xtensa/boot/dts/esp32s3.dtsi
+--- a/arch/xtensa/boot/dts/esp32s3.dtsi
++++ b/arch/xtensa/boot/dts/esp32s3.dtsi
+@@ -8,7 +8,7 @@
+ 	interrupt-parent = <&pic>;
+ 
+ 	chosen {
+-		bootargs = "earlycon=esp32s3uart,mmio32,0x60000000,115200n8,40000000 console=ttyGS3 console=ttyS0,115200n8 quiet rw root=mtd:rootfs rootfstype=cramfs panic=10 panic_console_replay ";
++		bootargs = "earlycon=esp32s3uart,mmio32,0x60000000,115200n8,40000000 console=ttyS0,115200n8 quiet rw root=mtd:rootfs rootfstype=cramfs panic=10 panic_console_replay ";
+ 	};
+ 
+ 	aliases {

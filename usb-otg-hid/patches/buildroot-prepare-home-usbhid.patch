@@ -1,0 +1,10 @@
+diff --git a/new-files/board/espressif/esp32s3/prepare-home.sh b/new-files/board/espressif/esp32s3/prepare-home.sh
+index d62305b..15832c4 100755
+--- a/new-files/board/espressif/esp32s3/prepare-home.sh
++++ b/new-files/board/espressif/esp32s3/prepare-home.sh
+@@ -13,4 +13,5 @@ install -m 755 "$board/rootfs_overlay/etc/init.d/S06home-users" "$target/usr/sha
+ install -m 644 "$board/rootfs_overlay/etc/skel/.profile" "$target/usr/share/esp32-home/user.profile"
+ install -d "$target/usr/share/esp32-cron"
+ install -m 755 "$board/rootfs_overlay/etc/init.d/S50crond" "$target/usr/share/esp32-cron/S50crond"
++chmod 755 "$target/etc/init.d/S48usbhid" 2>/dev/null || true
+ if [ -e "$target/www" ] || [ -L "$target/www" ]; then rm -r -- "$target/www"; fi
